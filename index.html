@@ -23,8 +23,7 @@
 <body class="p-3 sm:p-6 md:p-8">
   <div class="max-w-5xl mx-auto space-y-4 sm:space-y-6">
     <h1 class="text-xl sm:text-3xl font-bold text-center text-amber-800 mb-1">自訂節拍與饒舌產生器 <span class="text-amber-500 text-sm sm:text-xl font-normal">Pro</span></h1>
-    
-    <!-- 預設範例列 -->
+
     <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-3 mb-2">
       <span class="text-xs sm:text-sm font-bold text-amber-700 w-full sm:w-auto text-center">快速範例：</span>
       <button onclick="loadPreset('boombap')" class="px-2.5 py-1 bg-amber-200 active:bg-amber-300 text-amber-900 rounded-full text-xs sm:text-sm font-bold transition">🎧 Boom Bap</button>
@@ -33,7 +32,6 @@
       <button onclick="clearAll()" class="px-2.5 py-1 bg-gray-200 active:bg-gray-300 text-gray-700 rounded-full text-xs sm:text-sm font-bold transition">🗑️ 清空</button>
     </div>
 
-    <!-- 控制面板 1: 核心播放 -->
     <div class="bg-amber-100/90 border border-amber-300 p-3 sm:p-4 rounded-xl flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between shadow-sm">
       <div class="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-3">
         <button id="play-button" class="bg-amber-600 active:bg-amber-700 text-white px-3 sm:px-5 py-2.5 rounded-lg flex items-center justify-center gap-1.5 font-bold text-sm sm:text-base select-none shadow">
@@ -47,7 +45,6 @@
         </button>
       </div>
 
-      <!-- BPM 速度控制 -->
       <div class="flex items-center justify-between sm:justify-start gap-2 bg-amber-200/80 px-3 py-2 rounded-lg border border-amber-300 shadow-sm">
         <label for="bpm-range" class="text-xs sm:text-sm text-amber-900 font-bold whitespace-nowrap">速度 (BPM):</label>
         <input id="bpm-range" type="range" min="40" max="160" value="85" class="w-full sm:w-28 accent-amber-600">
@@ -55,7 +52,6 @@
       </div>
     </div>
 
-    <!-- 控制面板 2: 音效設定 -->
     <div class="bg-amber-50/90 border border-amber-200 p-2.5 sm:p-3 rounded-xl flex flex-wrap gap-3 sm:gap-6 items-center justify-between text-xs sm:text-sm shadow-sm">
       <label class="flex items-center gap-2 font-bold text-amber-900 cursor-pointer">
         <input type="checkbox" id="count-in-toggle" checked class="w-4 h-4 accent-amber-600">
@@ -70,27 +66,22 @@
       </label>
     </div>
 
-    <!-- 狀態面板 -->
     <div class="bg-amber-100/95 border border-amber-300 p-3 sm:p-4 rounded-xl flex items-center justify-between gap-2 shadow-md sticky top-2 z-20 backdrop-blur-sm">
       <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <div id="status-dot" class="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-amber-400 transition-colors shrink-0"></div>
         <div id="play-status" class="font-bold text-amber-900 text-xs sm:text-base truncate">READY / 等待開始</div>
         <div id="active-line" class="text-amber-700 text-xs hidden sm:block">--</div>
       </div>
-      
+
       <div class="flex items-center gap-2 bg-white px-3 py-1 rounded-lg border border-amber-200 shadow-sm shrink-0">
         <img id="active-img" class="h-6 sm:h-8 w-auto object-contain hidden" alt="節奏圖">
         <div id="active-lyric" class="text-amber-950 font-mono text-base sm:text-xl font-bold">READY?</div>
       </div>
     </div>
 
-    <!-- 節拍參考區 -->
-    <div class="grid grid-cols-4 sm:grid-cols-7 gap-1.5 sm:gap-2" id="guide-list"></div>
-
-    <!-- 歌詞編輯區 -->
+    <div class="grid grid-cols-3 sm:grid-cols-9 gap-1.5 sm:gap-2" id="guide-list"></div>
     <div class="space-y-4" id="lines-list"></div>
 
-    <!-- 動態操作區 -->
     <div class="flex flex-col sm:flex-row justify-center gap-2 sm:gap-4 mt-4 sm:mt-6">
       <button onclick="addLine()" class="w-full sm:w-auto px-5 py-2.5 bg-white border-2 border-dashed border-amber-400 active:bg-amber-50 text-amber-800 font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm sm:text-base">
         <i data-lucide="plus" class="w-4 h-4 sm:w-5 sm:h-5"></i> 新增空白句
@@ -109,19 +100,21 @@
       ["sixteenth", "四個1/4拍", "images/img_4.png"],
       ["long-short-short", "長短短", "images/img_5.png"],
       ["short-short-long", "短短長", "images/img_6.png"],
-      ["offbeat", "後半拍", "images/img_7.png"]
+      ["offbeat", "後半拍", "images/img_7.png"],
+      ["dotted-long-short", "附點(前長)", "images/img_8.png"],
+      ["dotted-short-long", "附點(後長)", "images/img_9.png"]
     ];
 
     const rhythmWordLimits = {
       "quarter": 1, "eighth": 2, "triplet": 3, "sixteenth": 4,
-      "long-short-short": 3, "short-short-long": 3, "offbeat": 1
+      "long-short-short": 3, "short-short-long": 3, "offbeat": 1,
+      "dotted-long-short": 2, "dotted-short-long": 2
     };
 
     let ctx = null, timers = [], playing = false;
     let mediaRecorder = null, recordedChunks = [];
     let lineCounter = 0;
 
-    // 建立頂部圖例
     document.getElementById("guide-list").innerHTML = rhythms.map(r=>`
       <div class="rounded-lg border border-amber-200 bg-amber-100/70 p-1.5 text-center">
           <div class="h-8 sm:h-10 flex items-center justify-center mb-0.5">
@@ -130,18 +123,14 @@
           <p class="text-center text-[10px] sm:text-xs text-amber-900 font-bold truncate">${r[1]}</p>
       </div>`).join("");
 
-    // 🔥 解鎖 iOS 聲音與突破靜音模式關鍵函式
     function unlockIOSAudio() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!ctx && AC) ctx = new AC();
       if (ctx && ctx.state === 'suspended') ctx.resume();
-      
-      // 播放空白 HTML5 音訊檔，強迫 iOS Safari 將聲音類別切換至「媒體播放 (Playback)」，無視靜音鍵
       const silentAudio = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA==');
       silentAudio.play().then(() => silentAudio.pause()).catch(() => {});
     }
 
-    // 偵測裝置支援的音訊格式（優先選擇 M4A / AAC / MP4）
     function getSupportedAudioFormat() {
       if (typeof MediaRecorder === 'undefined') return { mimeType: '', ext: 'm4a' };
       const types = [
@@ -161,7 +150,7 @@
       const select = card.querySelector(".rhythm");
       const input = card.querySelector(".lyric");
       const img = card.querySelector("[data-symbol]");
-      
+
       const updateLimit = () => {
         const type = select.value;
         const maxLen = rhythmWordLimits[type];
@@ -181,7 +170,7 @@
       const currentLineId = lineCounter;
       const section = document.createElement("section");
       section.className = "rounded-2xl border border-amber-300 bg-amber-100/80 p-3 sm:p-4 shadow-md relative line-section";
-      
+
       let cardsHtml = "";
       for(let i=0; i<4; i++) {
         const d = data && data[i] ? data[i] : {r: "quarter", l: ""};
@@ -285,7 +274,7 @@
       document.getElementById("active-line").textContent = line;
       document.getElementById("active-lyric").textContent = lyric;
       const imgEl = document.getElementById("active-img");
-      if (on && imgSrc) { imgEl.src = imgSrc; imgEl.classList.remove("hidden"); } 
+      if (on && imgSrc) { imgEl.src = imgSrc; imgEl.classList.remove("hidden"); }
       else { imgEl.classList.add("hidden"); }
     }
 
@@ -293,11 +282,11 @@
       return ({
         quarter: [0], eighth: [0, 0.5], triplet: [0, 1/3, 2/3],
         sixteenth: [0, 0.25, 0.5, 0.75], "long-short-short": [0, 0.5, 0.75],
-        "short-short-long": [0, 0.25, 0.5], offbeat: [0.5]
+        "short-short-long": [0, 0.25, 0.5], offbeat: [0.5],
+        "dotted-long-short": [0, 0.75], "dotted-short-long": [0, 0.25]
       })[type] || [0];
     }
 
-    // --- 音效合成器 ---
     function kick(audio, time, dest){
       const o = audio.createOscillator(), g = audio.createGain();
       o.frequency.setValueAtTime(160, time);
@@ -358,20 +347,20 @@
         const streamDest = ctx.createMediaStreamDestination();
         masterGain.connect(streamDest);
         recordedChunks = [];
-        
+
         const audioFormat = getSupportedAudioFormat();
         try {
-          mediaRecorder = audioFormat.mimeType 
-            ? new MediaRecorder(streamDest.stream, { mimeType: audioFormat.mimeType }) 
+          mediaRecorder = audioFormat.mimeType
+            ? new MediaRecorder(streamDest.stream, { mimeType: audioFormat.mimeType })
             : new MediaRecorder(streamDest.stream);
 
           mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
           mediaRecorder.onstop = () => {
             const blob = new Blob(recordedChunks, { type: audioFormat.mimeType || 'audio/mp4' });
             const url = URL.createObjectURL(blob);
-            const a = document.createElement('a'); 
-            a.href = url; 
-            a.download = `custom_beat.${audioFormat.ext}`; 
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `custom_beat.${audioFormat.ext}`;
             a.click();
             URL.revokeObjectURL(url);
           };
@@ -383,13 +372,12 @@
       playing = true;
       const currentBpm = parseInt(document.getElementById("bpm-range").value) || 85;
       const dur = 60 / currentBpm;
-      
+
       const doCountIn = document.getElementById("count-in-toggle").checked;
-      const subSound = document.getElementById("subbeat-sound").value; 
-      
+      const subSound = document.getElementById("subbeat-sound").value;
+
       let start = ctx.currentTime + 0.1;
 
-      // 倒數 4 拍
       if (doCountIn) {
         for(let i=0; i<4; i++) {
           const t = start + i * dur;
@@ -440,7 +428,7 @@
 
     document.addEventListener("DOMContentLoaded", () => {
       loadPreset('boombap');
-      
+
       const bpmInput = document.getElementById("bpm-range");
       bpmInput.addEventListener("input", (e) => document.getElementById("bpm-val").textContent = e.target.value + " BPM");
 
